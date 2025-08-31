@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import prisma from "@/lib/prisma";
 
 // Server action for logout
 async function logoutAction() {
@@ -20,6 +21,15 @@ export default async function DashboardPage() {
 
   if (!session) {
     redirect("/login");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {onboardingCompleted: true},
+  });
+
+  if (!user?.onboardingCompleted) {
+    redirect("/onboarding");
   }
 
   return (

@@ -30,7 +30,7 @@ export default function SignupPage() {
       if (res.error) {
         setError(res.error.message || "Something went wrong.");
       } else {
-        router.push("/dashboard");
+        router.push("/post-auth");
       }
     } catch (err: unknown) {
       console.error("Sign-up failed:", err);
@@ -95,7 +95,7 @@ export default function SignupPage() {
             {/* Google signup button */}
             <GoogleAuthButton
               text="Sign up with Google"
-              redirectUrl="/dashboard"
+              redirectUrl="/post-auth"
               onSuccess={handleGoogleAuthSuccess}
               onError={handleGoogleAuthError}
               disabled={loading}
@@ -189,9 +189,10 @@ export default function SignupPage() {
 
               <Button
                 type="submit"
+                disabled={loading}
                 className="w-full h-12 bg-purple-600 hover:bg-purple-700 text-white font-medium"
               >
-                Register Now
+                {loading ? "Signing up..." : "Sign Up"}
               </Button>
             </form>
 

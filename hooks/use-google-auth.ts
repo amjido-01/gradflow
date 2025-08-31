@@ -21,7 +21,6 @@ export function useGoogleAuth({
   const handleGoogleAuth = async () => {
     setLoading(true);
     setError(null);
-    console.log("Starting Google authentication process");
 
     try {
       await signIn.social({

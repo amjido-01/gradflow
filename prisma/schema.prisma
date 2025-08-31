@@ -25,6 +25,12 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
+  onboardingCompleted Boolean   @default(false)
+  onboardingStep      Int       @default(0)     // 0..4 for a 4-step flow, or 0..n
+  onboardingData      Json?                     // stores the user's answers
+  firstVisitAt        DateTime?
+  lastLoginAt         DateTime?
+
   @@unique([email])
   @@map("user")
 }

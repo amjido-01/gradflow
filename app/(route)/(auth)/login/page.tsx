@@ -29,7 +29,7 @@ export default function LoginPage() {
       if (res.error) {
         setError(res.error.message || "Something went wrong.");
       } else {
-        router.push("/dashboard");
+         router.push("/post-auth");
       }
     } catch (err: unknown) {
       console.error("Sign-in failed:", err);
@@ -93,7 +93,7 @@ export default function LoginPage() {
            {/* Google login button */}
             <GoogleAuthButton 
               text="Log in with Google"
-              redirectUrl="/dashboard"
+              redirectUrl="/post-auth"
               onSuccess={handleGoogleAuthSuccess}
               onError={handleGoogleAuthError}
               disabled={loading}
@@ -140,9 +140,10 @@ export default function LoginPage() {
 
               <Button
                 type="submit"
+                disabled={loading}
                 className="w-full h-12 bg-purple-600 hover:bg-purple-700 text-white font-medium"
               >
-                Log In
+                {loading ? "Signing in..." : "Sign In"}
               </Button>
             </form>
 
