@@ -18,6 +18,7 @@ export async function POST(req: Request) {
     data: {
       onboardingData: body.onboardingData,
       onboardingCompleted: body.onboardingCompleted ?? false,
+      onboardingStep: body.onboardingStep ?? 0
     },
   });
 
