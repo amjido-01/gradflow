@@ -2,47 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Check } from "lucide-react"
+import { plans } from "@/lib/price"
 
-const plans = [
-  {
-    name: "Daily Pass",
-    price: "$9",
-    period: "per day",
-    description: "Perfect for quick project help",
-    features: ["5 AI project ideas", "Basic proposal template", "24-hour access", "Email support"],
-    popular: false,
-  },
-  {
-    name: "Weekly Plan",
-    price: "$29",
-    period: "per week",
-    description: "Ideal for project development",
-    features: [
-      "Unlimited AI project ideas",
-      "Advanced proposal templates",
-      "Step-by-step guidance",
-      "Code examples & resources",
-      "Priority support",
-      "Documentation tools",
-    ],
-    popular: true,
-  },
-  {
-    name: "Monthly Plan",
-    price: "$79",
-    period: "per month",
-    description: "Complete project lifecycle support",
-    features: [
-      "Everything in Weekly",
-      "Automated documentation",
-      "Plagiarism checker",
-      "1-on-1 expert consultation",
-      "Project review & feedback",
-      "Unlimited revisions",
-    ],
-    popular: false,
-  },
-]
 
 export function PricingSection() {
   return (
