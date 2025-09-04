@@ -3,48 +3,20 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { signIn } from "@/lib/auth-client";
+import { useState, useActionState } from "react";
+import { loginAction } from "@/actions/auth";
 import { GoogleAuthButton } from "@/components/google-auth-button";
 
+
 export default function LoginPage() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    try {
-      const formData = new FormData(e.currentTarget);
-
-      const res = await signIn.email({
-        email: formData.get("email") as string,
-        password: formData.get("password") as string,
-      });
-
-      if (res.error) {
-        setError(res.error.message || "Something went wrong.");
-      } else {
-         router.push("/post-auth");
-      }
-    } catch (err: unknown) {
-      console.error("Sign-in failed:", err);
-      setError("An unexpected error occurred. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [state, formAction, isPending] = useActionState(loginAction, {});
+  const [googleError, setGoogleError] = useState<string | null>(null);
 
   const handleGoogleAuthError = (errorMessage: string) => {
-    setError(errorMessage);
+    setGoogleError(errorMessage);
   };
 
   const handleGoogleAuthSuccess = () => {
-    // Optional: Any additional logic on success
     console.log("Google authentication successful");
   };
 
@@ -83,20 +55,27 @@ export default function LoginPage() {
           <div className="w-full max-w-md mx-auto">
             <h2 className="text-3xl font-bold text-gray-900 mb-8">Sign In</h2>
 
-             {/* Error display */}
-            {error && (
+            {/* Error display */}
+           {state.error && (
               <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-                {error}
+                {state.error}
               </div>
             )}
 
-           {/* Google login button */}
-            <GoogleAuthButton 
+            {/* Error display for Google auth */}
+            {googleError && (
+              <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+                {googleError}
+              </div>
+            )}
+
+            {/* Google login button */}
+            <GoogleAuthButton
               text="Log in with Google"
               redirectUrl="/post-auth"
               onSuccess={handleGoogleAuthSuccess}
               onError={handleGoogleAuthError}
-              disabled={loading}
+              disabled={isPending}
             />
 
             <div className="relative mb-6">
@@ -111,7 +90,7 @@ export default function LoginPage() {
             </div>
 
             {/* Email and password form */}
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form action={formAction} className="space-y-6">
               <div>
                 <Label htmlFor="email" className="text-gray-700 font-medium">
                   Email Address
@@ -120,7 +99,10 @@ export default function LoginPage() {
                   name="email"
                   id="email"
                   type="email"
+                  required
+                  disabled={isPending}
                   placeholder="uthman@gmail.com"
+                   defaultValue={state.formData?.email || ""}
                   className="mt-2 h-12 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
                 />
               </div>
@@ -134,16 +116,19 @@ export default function LoginPage() {
                   id="password"
                   type="password"
                   placeholder="Password"
+                   defaultValue={state.formData?.password || ""}
+                   required
+                   disabled={isPending}
                   className="mt-2 h-12 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
                 />
               </div>
 
               <Button
                 type="submit"
-                disabled={loading}
+                disabled={isPending}
                 className="w-full h-12 bg-purple-600 hover:bg-purple-700 text-white font-medium"
               >
-                {loading ? "Signing in..." : "Sign In"}
+                {isPending ? "Signing in..." : "Sign In"}
               </Button>
             </form>
 

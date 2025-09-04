@@ -4,48 +4,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { signUp } from "@/lib/auth-client";
+import { useActionState } from "react";
+import { signupAction } from "@/actions/auth";
 import { GoogleAuthButton } from "@/components/google-auth-button";
 
 export default function SignupPage() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [state, formAction, isPending] = useActionState(signupAction, {});
+  const [googleError, setGoogleError] = useState<string | null>(null);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
 
-    try {
-      const formData = new FormData(e.currentTarget);
-
-      const res = await signUp.email({
-        name: formData.get("name") as string,
-        email: formData.get("email") as string,
-        password: formData.get("password") as string,
-      });
-
-      if (res.error) {
-        setError(res.error.message || "Something went wrong.");
-      } else {
-        router.push("/post-auth");
-      }
-    } catch (err: unknown) {
-      console.error("Sign-up failed:", err);
-      setError("An unexpected error occurred. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  }
 
   const handleGoogleAuthError = (errorMessage: string) => {
-    setError(errorMessage);
+    setGoogleError(errorMessage);
   };
 
   const handleGoogleAuthSuccess = () => {
     console.log("Google sign-up successful");
+    // Google auth should handle its own redirect
   };
 
   return (
@@ -86,9 +61,17 @@ export default function SignupPage() {
             </h2>
 
             {/* Error display */}
-            {error && (
+            {state.error && (
               <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-                {error}
+                {state.error}
+              </div>
+            )}
+
+            
+            {/* Error display for Google auth */}
+            {googleError && (
+              <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+                {googleError}
               </div>
             )}
 
@@ -98,7 +81,7 @@ export default function SignupPage() {
               redirectUrl="/post-auth"
               onSuccess={handleGoogleAuthSuccess}
               onError={handleGoogleAuthError}
-              disabled={loading}
+              disabled={isPending}
             />
 
             <div className="relative mb-6">
@@ -113,37 +96,26 @@ export default function SignupPage() {
             </div>
 
             {/* Signup form */}
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label
-                    htmlFor="fullName"
-                    className="text-gray-700 font-medium"
-                  >
-                    Full Name
-                  </Label>
-                  <Input
-                    name="name"
-                    id="name"
-                    type="text"
-                    placeholder="Uthman"
-                    className="mt-2 h-12 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                  />
-                </div>
-                {/* <div>
-                  <Label
-                    htmlFor="lastName"
-                    className="text-gray-700 font-medium"
-                  >
-                    Last Name
-                  </Label>
-                  <Input
-                    id="lastName"
-                    type="text"
-                    placeholder="Oyedeji"
-                    className="mt-2 h-12 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                  />
-                </div> */}
+            {/* Signup form */}
+            <form action={formAction} className="space-y-6">
+              <div>
+                <Label
+                  htmlFor="name"
+                  className="text-gray-700 font-medium"
+                >
+                  Full Name
+                </Label>
+                <Input
+                  name="name"
+                  id="name"
+                  type="text"
+                  placeholder="Uthman"
+                  // Preserve the name value on error
+                  defaultValue={state.formData?.name || ""}
+                  required
+                  disabled={isPending}
+                  className="mt-2 h-12 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
+                />
               </div>
 
               <div>
@@ -155,6 +127,10 @@ export default function SignupPage() {
                   id="email"
                   type="email"
                   placeholder="uthman@gmail.com"
+                  // Preserve the email value on error
+                  defaultValue={state.formData?.email || ""}
+                  required
+                  disabled={isPending}
                   className="mt-2 h-12 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
                 />
               </div>
@@ -168,31 +144,20 @@ export default function SignupPage() {
                   id="password"
                   type="password"
                   placeholder="Password"
+                  // Preserve the password value on error
+                  defaultValue={state.formData?.password || ""}
+                  required
+                  disabled={isPending}
                   className="mt-2 h-12 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
                 />
               </div>
 
-              {/* <div>
-                <Label
-                  htmlFor="referralCode"
-                  className="text-gray-700 font-medium"
-                >
-                  Referral Code
-                </Label>
-                <Input
-                  id="referralCode"
-                  type="text"
-                  placeholder="p0ZoB1FwH6"
-                  className="mt-2 h-12 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                />
-              </div> */}
-
               <Button
                 type="submit"
-                disabled={loading}
-                className="w-full h-12 bg-purple-600 hover:bg-purple-700 text-white font-medium"
+                disabled={isPending}
+                className="w-full h-12 bg-purple-600 hover:bg-purple-700 text-white font-medium disabled:opacity-50"
               >
-                {loading ? "Signing up..." : "Sign Up"}
+                {isPending ? "Signing up..." : "Sign Up"}
               </Button>
             </form>
 
