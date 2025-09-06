@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { QuickActions } from "@/components/quick-action";
+import { QuickActions } from "@/components/quick-actions";
 import { ProjectProgressTracker } from "@/components/project-progress-tracker";
 import { RecentActivity } from "@/components/recent-activity";
 import { ResearchStats } from "@/components/research-stats";
@@ -83,7 +83,7 @@ export default async function Page() {
                   {/* Right Column - Sidebar Content */}
                   <div className="space-y-6">
                     {/* AI Assistant Panel */}
-                   <AiAssistantPanel />
+                    <AiAssistantPanel />
 
                     {/* Recent Activity */}
                     <RecentActivity />
